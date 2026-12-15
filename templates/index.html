@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="night-desk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fake News Detector</title>
+<meta name="description" content="Paste a news article and get a REAL or FAKE verdict from a TF-IDF + Logistic Regression model, with the words that influenced it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%94%8D%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="grain-overlay" aria-hidden="true"></div>
+
+<header class="masthead">
+  <div class="masthead__left">
+    <div class="masthead__mark">FD</div>
+    <div>
+      <h1 class="masthead__title">Fake News Detector</h1>
+      <p class="masthead__subtitle">Article authenticity scanner &mdash; case file per submission</p>
+    </div>
+  </div>
+  <div class="masthead__right">
+    <div class="clock" id="liveClock">--:--:--</div>
+    <div class="theme-switcher" id="themeSwitcher" role="group" aria-label="Choose desk theme">
+      <button class="theme-dot" data-theme="night-desk" title="Night Desk" aria-label="Night Desk theme"></button>
+      <button class="theme-dot" data-theme="newsroom" title="Newsroom" aria-label="Newsroom theme"></button>
+      <button class="theme-dot" data-theme="wire-room" title="Wire Room" aria-label="Wire Room theme"></button>
+      <button class="theme-dot" data-theme="redacted" title="Redacted" aria-label="Redacted theme"></button>
+    </div>
+  </div>
+</header>
+
+<main class="desk">
+
+  <!-- EXHIBIT A: input -->
+  <section class="panel exhibit" aria-labelledby="exhibitTitle">
+    <div class="panel__tab">
+      <span id="exhibitTitle">Exhibit A &mdash; Submitted Text</span>
+      <span class="panel__meta" id="caseNumber">CASE #000000</span>
+    </div>
+
+    <div class="panel__body">
+      <textarea id="articleInput" class="article-input" aria-label="Article text to check" maxlength="50000" placeholder="Paste the article, headline or claim you want checked here…" spellcheck="false"></textarea>
+
+      <div class="input-footline">
+        <span id="liveWordCount">0 words</span>
+        <div class="sample-chips">
+          <span class="sample-chips__label">Try a sample:</span>
+          <button class="chip" data-sample="real">Wire report</button>
+          <button class="chip" data-sample="fake">Chain forward</button>
+        </div>
+      </div>
+
+      <div class="input-actions">
+        <button id="scanBtn" class="btn btn--primary">
+          <span class="btn__icon">&#128269;</span> Scan Article
+        </button>
+        <button id="clearBtn" class="btn btn--ghost">Clear</button>
+      </div>
+      <p id="inputError" class="input-error" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- SCANNER -->
+  <section class="panel scanner" aria-labelledby="scannerTitle">
+    <div class="panel__tab">
+      <span id="scannerTitle">Scanner</span>
+      <span class="panel__meta" id="scannerStatus">Idle</span>
+    </div>
+
+    <div class="panel__body scanner__body">
+      <div class="doc-mock" id="docMock">
+        <div class="doc-mock__lines">
+          <div class="doc-mock__line" style="width:78%"></div>
+          <div class="doc-mock__line" style="width:92%"></div>
+          <div class="doc-mock__line" style="width:65%"></div>
+          <div class="doc-mock__line" style="width:88%"></div>
+          <div class="doc-mock__line" style="width:70%"></div>
+          <div class="doc-mock__line" style="width:95%"></div>
+          <div class="doc-mock__line" style="width:60%"></div>
+          <div class="doc-mock__line" style="width:82%"></div>
+        </div>
+        <div class="scan-sweep" id="scanSweep" hidden></div>
+        <div class="stamp" id="stamp" hidden><span id="stampText">REAL</span></div>
+      </div>
+      <p class="scanner__hint" id="scannerHint">Paste an article and press Scan Article to begin.</p>
+    </div>
+  </section>
+
+  <!-- REPORT -->
+  <section class="panel report" id="reportSection" hidden aria-labelledby="reportTitle">
+    <div class="panel__tab">
+      <span id="reportTitle">Analysis Report</span>
+      <span class="panel__meta" id="reportTimestamp"></span>
+    </div>
+
+    <div class="panel__body">
+      <div class="report-grid">
+        <div class="stat-card">
+          <span class="stat-card__value" id="statWords">0</span>
+          <span class="stat-card__label">Words</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__value" id="statSentences">0</span>
+          <span class="stat-card__label">Sentences</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__value" id="statReadTime">0s</span>
+          <span class="stat-card__label">Read time</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__value" id="statExclaim">0</span>
+          <span class="stat-card__label">Exclamation marks</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__value" id="statCaps">0</span>
+          <span class="stat-card__label">ALL-CAPS words</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-card__value" id="statLength">—</span>
+          <span class="stat-card__label">Article length</span>
+        </div>
+      </div>
+
+      <div class="signals">
+        <div class="signal-block signal-block--fake">
+          <h3>Language leaning fabricated</h3>
+          <div class="tag-row" id="fakeSignalWords"></div>
+        </div>
+        <div class="signal-block signal-block--real">
+          <h3>Language leaning factual</h3>
+          <div class="tag-row" id="realSignalWords"></div>
+        </div>
+      </div>
+
+      <div class="excerpt-block">
+        <h3>Marked-up excerpt</h3>
+        <p class="excerpt" id="excerptText"></p>
+        <div class="legend">
+          <span class="legend__item"><i class="legend__swatch legend__swatch--fake"></i>flagged toward fabricated</span>
+          <span class="legend__item"><i class="legend__swatch legend__swatch--real"></i>flagged toward factual</span>
+        </div>
+      </div>
+
+      <div class="insights-block" id="insightsBlock">
+        <h3>Model insights <span class="insights-block__note">(test-set performance, not this article)</span></h3>
+        <div id="insightsContent">
+          <p class="insights-empty">Loading model performance data…</p>
+        </div>
+      </div>
+
+      <div class="report-actions no-print">
+        <button id="copyReportBtn" class="btn btn--ghost">Copy report</button>
+        <button id="downloadReportBtn" class="btn btn--ghost">Download .txt</button>
+        <button id="printReportBtn" class="btn btn--ghost">&#128438; Print report</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASE LOG -->
+  <section class="panel caselog" aria-labelledby="caselogTitle">
+    <div class="panel__tab">
+      <span id="caselogTitle">Case Log</span>
+      <span class="panel__meta"><button id="clearLogBtn" class="link-btn">clear</button></span>
+    </div>
+    <div class="panel__body">
+      <ul class="caselog__list" id="caseLogList">
+        <li class="caselog__empty">No cases scanned yet.</li>
+      </ul>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footnote">
+  Educational project — a machine-learning estimate, not a fact-checking authority. Always verify against primary sources.
+</footer>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

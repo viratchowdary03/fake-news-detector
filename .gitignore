@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.env
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Dataset - large, and not ours to redistribute.
+# Download from Kaggle: "Fake and Real News Dataset" (see data/README.md)
+data/*
+!data/README.md
+Fake.csv
+True.csv
+*.csv
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# NOTE: model/*.jb and model/model_metrics.json are NOT ignored on purpose, so
+# you can commit them if you want the repo to run without retraining. If a file
+# is over 100 MB (GitHub's limit), use Git LFS instead.

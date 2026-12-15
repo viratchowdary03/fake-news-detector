@@ -1,0 +1,8 @@
+# Version ranges (not exact pins) so installation also works on newer Python
+# versions. The model is trained and loaded with the same environment, so
+# there is no pickle-version mismatch.
+Flask>=3.0,<4
+scikit-learn>=1.5,<2
+joblib>=1.4
+# pandas is only needed for training (train_compare_models.py / the notebook)
+pandas>=2.2,<4
