@@ -1,16 +1,13 @@
 # Screenshots
 
-Save your screenshots in this folder with exactly these names (the main
-README links to them):
+Images used by the main README:
 
-| File | What to capture |
+| File | What it shows |
 |---|---|
-| `home.png` | The main page with an article pasted in, before scanning |
-| `verdict-real.png` | The result for a REAL article (stamp + analysis report) |
-| `verdict-fake.png` | The result for a FAKE article, with highlighted signal words |
-| `model-insights.png` | The Model Insights panel (confusion matrix + comparison table) |
-| `themes.png` | One of the other colour themes |
+| `home.png` | The main page, idle, before any scan |
+| `verdict-real.png` | A REAL verdict with the stamp |
+| `verdict-fake.png` | A FAKE verdict with the stamp |
+| `analysis-report.png` | The analysis report with highlighted signal words |
+| `case-log.png` | The case log of recent scans |
 
-Tips: browser window about 1400 px wide, 100% zoom, PNG format, under about
-1 MB per file. Delete any line in the main README whose image you skip,
-otherwise GitHub shows a broken-image icon.
+Tips: browser window about 1400 px wide, 100% zoom, PNG, under about 1 MB each.

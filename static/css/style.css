@@ -1,3 +1,9 @@
+/* The HTML `hidden` attribute must always win. Without this, rules such as
+   `.stamp { display: flex }` override it and the REAL stamp shows on page load. */
+[hidden] {
+  display: none !important;
+}
+
 /* ==========================================================================
    Fake News Detector — theme tokens
    ========================================================================== */

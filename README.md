@@ -10,16 +10,16 @@ shown, just the call and the reasoning behind it.
 ### Home
 ![Home page](docs/screenshots/home.png)
 
-### Verdict and analysis report
+### Verdict
 | REAL article | FAKE article |
 |---|---|
 | ![Real verdict](docs/screenshots/verdict-real.png) | ![Fake verdict](docs/screenshots/verdict-fake.png) |
 
-### Model insights
-![Model insights](docs/screenshots/model-insights.png)
+### Analysis report
+![Analysis report](docs/screenshots/analysis-report.png)
 
-### Themes
-![case log](docs/screenshots/case log.png)
+### Case log
+![Case log](docs/screenshots/case-log.png)
 
 ## Setup
 
@@ -29,7 +29,7 @@ model, so you create them once on your machine. You need Python 3.9+.
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/<virat chowdary>/fake-news-detector.git
+git clone https://github.com/viratchowdary03/fake-news-detector.git
 cd fake-news-detector
 python -m venv .venv
 # Windows:      .venv\Scripts\activate
